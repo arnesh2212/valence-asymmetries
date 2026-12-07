@@ -184,28 +184,28 @@
     const ctx = cv.getContext("2d"), W = cv.width, H = cv.height;
     const cx = W * 0.5, cy = H * 0.5, R = Math.min(W, H) * 0.42;
     ctx.clearRect(0, 0, W, H);
-    ctx.strokeStyle = "rgba(94,200,255,0.10)"; ctx.lineWidth = 1.5;
+    ctx.strokeStyle = "rgba(47,111,228,0.14)"; ctx.lineWidth = 1.5;
     for (const k of [0.35, 0.7, 1.0]) { ctx.beginPath(); ctx.arc(cx, cy, R * k, 0, Math.PI * 2); ctx.stroke(); }
     ctx.beginPath(); ctx.moveTo(cx - R * 1.08, cy); ctx.lineTo(cx + R * 1.08, cy); ctx.moveTo(cx, cy - R * 1.08); ctx.lineTo(cx, cy + R * 1.08); ctx.stroke();
-    const col = (v) => (v < 0.5 ? [255, 92, 102] : [77, 141, 255]);
+    const col = (v) => (v < 0.5 ? [214, 64, 74] : [47, 111, 228]);
     for (const e of E.emotions) {
       const x = cx + (e.v - 0.5) * 2 * R * 0.95, y = cy - (e.a - 0.5) * 2 * R * 0.95;
       const c = col(e.v), a = 0.35 + 0.65 * Math.abs(e.v - 0.5) * 2;
       const g = ctx.createRadialGradient(x, y, 0, x, y, 18);
-      g.addColorStop(0, `rgba(${c},${0.55 * a})`); g.addColorStop(1, `rgba(${c},0)`);
+      g.addColorStop(0, `rgba(${c},${0.18 * a})`); g.addColorStop(1, `rgba(${c},0)`);
       ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, 18, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = `rgba(${c.map((q) => Math.min(255, q + 60))},${0.6 + 0.4 * a})`; ctx.beginPath(); ctx.arc(x, y, 3.6, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = `rgba(${c},${0.55 + 0.45 * a})`; ctx.beginPath(); ctx.arc(x, y, 3.6, 0, Math.PI * 2); ctx.fill();
     }
-    ctx.font = "600 20px system-ui, sans-serif"; ctx.fillStyle = "rgba(185,198,214,0.75)";
+    ctx.font = "600 20px Montserrat, system-ui, sans-serif"; ctx.fillStyle = "rgba(74,85,99,0.85)";
     ctx.textAlign = "right"; ctx.fillText("valence", cx + R * 1.08, cy + 26);
     ctx.textAlign = "left"; ctx.fillText("arousal", cx + 10, cy - R * 1.0);
   }
   function toc(E, R, AU, EV) {
-    const dark = { bg: "#0E1830", line: "rgba(94,200,255,0.18)", txt: "#B9C6D6", neg: "#FF5C66", pos: "#4D8DFF", rep: "#7FA2C4", rpt: "#F2B84B" };
+    const dark = { bg: "#F7F9FB", line: "rgba(47,111,228,0.20)", txt: "#4A5563", neg: "#D6404A", pos: "#2F6FE4", rep: "#4A6A8A", rpt: "#E3A21A" };
     const mk = (id) => { const svg = s("svg", { viewBox: "0 0 100 100", preserveAspectRatio: "xMidYMid meet" }); $(id).append(svg); return svg; };
     { // stories
       const svg = mk("#toc-stories");
-      svg.append(s("rect", { x: 12, y: 16, width: 34, height: 10, rx: 2, fill: "rgba(77,141,255,0.22)", stroke: dark.pos, "stroke-width": 0.6 }));
+      svg.append(s("rect", { x: 12, y: 16, width: 34, height: 10, rx: 2, fill: "rgba(47,111,228,0.10)", stroke: dark.pos, "stroke-width": 0.6 }));
       svg.append(s("text", { x: 29, y: 23.4, "text-anchor": "middle", style: `fill:${dark.pos};font-size:6.4px;font-weight:600` }, "joyful"));
       const lines = ["Sarah tore the wax seal from", "the third box with a snap that", "echoed through the kitchen,", "her hands flying up in a dance", "of triumph before she buried", "her face in them. What lay", "inside wasn't money, not exactly"];
       lines.forEach((t, i) => svg.append(s("text", { x: 12, y: 38 + i * 8.2, style: `fill:${dark.txt};font-size:5.4px;font-family:Georgia,serif` }, t)));
