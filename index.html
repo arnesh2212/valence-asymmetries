@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Valence Asymmetries in Language Models: Representation, Behaviour, and Self-Report</title>
+<meta name="description" content="Across 171 emotions and 15 language models, emotion representations organise around valence and valence couples with refusal, yet what is decodable or behaviourally influential in the activations need not be faithfully reported.">
+<meta property="og:title" content="Valence Asymmetries in Language Models: Representation, Behaviour, and Self-Report">
+<meta property="og:description" content="Valence as a common coordinate for how emotion representations are organised, how steering them changes refusal, and whether models report what their activations carry.">
+<meta property="og:image" content="https://arnesh2212.github.io/valence-asymmetries/assets/img/og.jpg">
+<meta property="og:url" content="https://arnesh2212.github.io/valence-asymmetries/">
+<meta property="og:type" content="article">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://arnesh2212.github.io/valence-asymmetries/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%230B1424'/%3E%3Ccircle cx='32' cy='32' r='15' fill='none' stroke='%235EC8FF' stroke-width='6'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <a class="home" href="https://arnesh2212.github.io/#blog"><i class="mark">A</i><span>Arnesh Batra · Blog</span></a>
+</header>
+
+<!-- ================================================================ TITLE -->
+<div class="real-title base-grid" id="top">
+  <canvas id="hero-canvas" width="840" height="660" aria-hidden="true"></canvas>
+  <h1>Valence Asymmetries in Language Models: Representation, Behaviour, and Self-Report</h1>
+  <h2 class="dek">We use valence, the positive to negative dimension of affect, as a common coordinate across 171 emotions and 15 language models, to ask how emotion representations are organised, whether steering them changes behaviour, and whether what the activations carry is reflected in what the model reports.</h2>
+  <nav class="visual-toc">
+    <a href="#vectors" class="visual-toc-top"><figure id="toc-stories"></figure><d-tochead>Stories and emotion vectors</d-tochead></a>
+    <a href="#geometry" class="visual-toc-top"><figure id="toc-geometry"></figure><d-tochead>A shared affective coordinate</d-tochead></a>
+    <a href="#refusal" class="visual-toc-top"><figure id="toc-refusal"></figure><d-tochead>Valence and refusal</d-tochead></a>
+    <a href="#selfreport" class="visual-toc-top"><figure id="toc-report"></figure><d-tochead>Decoded but not reported</d-tochead></a>
+    <a href="#authority" class="visual-toc-top"><figure id="toc-authority"></figure><d-tochead>Competing inductions</d-tochead></a>
+    <a href="#evalaware" class="visual-toc-top"><figure id="toc-eval"></figure><d-tochead>Evaluation awareness</d-tochead></a>
+  </nav>
+</div>
+
+<div class="d-byline-container base-grid">
+  <div class="d-byline">
+    <div class="authors" style="grid-area: authors;">
+      <h3>Authors</h3>
+      <div>
+        <span class="author"><a href="https://arnesh2212.github.io/">Arnesh Batra</a><sup>1</sup>,</span>
+        <span class="author">Aniket Khandelwal<sup>1</sup>,</span>
+        <span class="author">Krish Thukral<sup>2</sup>,</span>
+        <span class="author">Arush Gumber<sup>1</sup>,</span>
+        <span class="author">Jashn Khemani<sup>1</sup>,</span>
+        <span class="author">Naman Batra<sup>3</sup>,</span>
+        <span class="author">Krish Marwah<sup>1</sup>,</span>
+        <span class="author">Sakshat Sachdeva<sup>1</sup></span>
+      </div>
+    </div>
+    <div class="affiliations" style="grid-area: affiliations;">
+      <h3>Affiliations</h3>
+      <div><sup>1</sup><a href="https://iiitd.ac.in/">Indraprastha Institute of Information Technology, Delhi</a></div>
+      <div><sup>2</sup><a href="https://manipal.edu/">Manipal University</a></div>
+      <div><sup>3</sup><a href="https://nsut.ac.in/">Netaji Subhas University of Technology (NSUT)</a></div>
+    </div>
+    <div class="published" style="grid-area: published;">
+      <h3>Published</h3>
+      <div>December 2026</div>
+    </div>
+    <div class="info" style="grid-area: info;">
+      <div class="links"><span>Code: coming soon</span><span>arXiv: coming soon</span><a href="#citation">Citation</a></div>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================================ ARTICLE -->
+<article class="d-article base-grid">
+
+  <nav class="d-contents">
+    <h3>Contents</h3>
+    <div><a href="#introduction">Introduction</a></div>
+    <div><a href="#vectors">Stories and emotion vectors</a></div>
+    <div><a href="#geometry">A shared affective coordinate</a></div>
+    <div><a href="#settings">Five settings, one coordinate</a></div>
+    <ul><li><a href="#refusal">Valence and refusal</a></li><li><a href="#multiturn">Multi-turn attacks</a></li><li><a href="#selfreport">Decoded but not reported</a></li><li><a href="#authority">Competing inductions</a></li><li><a href="#evalaware">Evaluation awareness</a></li></ul>
+    <div><a href="#checks">What the vectors respond to</a></div>
+    <div><a href="#further">Further results</a></div>
+    <div><a href="#discussion">Discussion and limitations</a></div>
+    <div class="rule"></div>
+    <div class="appendix-toc"><a href="#citation">Citation</a></div>
+  </nav>
+
+  <!-- ============================================================ 1 -->
+  <h2 id="introduction">Introduction</h2>
+  <p>Large language models (LLMs) can recognise, express, and reason about emotions, and recent work shows that emotion-related internal representations can influence their behaviour. Mechanistic studies have identified emotion-selective neurons, circuits, and low-dimensional representations, and interventions on these representations can alter reasoning, refusal, sycophancy, and other alignment-relevant behaviours. Emotion is therefore not only a property of generated text; it can also serve as a variable for studying and intervening on model behaviour.</p>
+  <p>The relationship between emotional representation, behaviour, and self-report remains poorly understood. A model may encode an emotion without that representation influencing its decisions, or change its behaviour without accurately reporting the corresponding internal state. Existing studies report heterogeneous behavioural effects of emotion steering, and the correspondence between internal representations and self-report depends on the concept and on how the report is elicited. This raises a broader question: <em>to what extent do the representation, behavioural influence, and self-report of emotion reflect the same underlying information?</em></p>
+  <p>We study this question through <em>valence</em>, the positive to negative dimension of affect in Russell's circumplex model. Valence gives a common coordinate for asking three connected questions: how emotion representations are organised, whether intervening on them changes behaviour, and whether the information recoverable from activations is reflected in self-report. A readable representation need not determine a behavioural outcome, and a change in that representation need not be faithfully reported. We use established representation-extraction, probing, and steering methods; the contribution lies in the relationships and dissociations between their measurements. The main results are:</p>
+  <ul>
+    <li><b>A common representational frame.</b> Across 15 models, emotion representations progressively organise into a near-planar valence and arousal circumplex with depth. Valence is more decodable than arousal in all 15 models (<i>R</i><sup>2</sup> = 0.59 to 0.80, against 0.39 to 0.70), and its decodability changes by only 0.001 across the OLMo-3 pretraining, SFT, DPO and RL checkpoints.</li>
+    <li><b>Behavioural influence with distinct safety outcomes.</b> Valence couples with refusal (ρ = −0.82), and the projection of steered activations onto the refusal direction predicts the steering-induced shift in behaviour (up to <i>r</i> = −0.92). Reduced refusal nevertheless coexists with limited harmful compliance (at most 7.7%). Across 240 multi-turn attack trajectories, 83% shift toward negative valence, but these shifts do not directly rank attack success.</li>
+    <li><b>Recoverable emotion information and conditional self-report diverge.</b> Injected emotion identity is decoded at 99.5 to 100%, yet Qwen3.5-9B endorses negative labels in 5.9% of comparisons against 91.9% for positive ones, a preference that largely exists before any steering. Under competing inductions, across 4,263 trials in which steering dominated the final-layer state, its induced emotion was never named in the report.</li>
+  </ul>
+  <p>All of these are operational measurements. Near-perfect decoding establishes that the identity of an injected vector is recoverable, not that a model experiences an emotion, and the self-report results concern conditional reports under the tested interventions, formats, and models. Every interactive figure below is drawn from the saved results that accompany the code or from the paper's tables; each caption says which.</p>
+
+  <!-- ============================================================ 2 -->
+  <h2 id="vectors">Stories and emotion vectors</h2>
+  <p>Every analysis uses one fixed corpus: 6,510 generated stories covering <i>C</i> = 171 emotions, and 200 neutral passages. For each emotion, ten of 100 topics are sampled and four stories are requested per topic. The prompt conveys the emotion through context, actions, and dialogue and forbids the emotion word and its direct synonyms, so the stories carry the emotion without naming it. Story generation and vector extraction closely follow Sofroniew et al. (2026), but with newly generated texts, written by Qwen3.5-4B. After parsing and filtering, each emotion keeps 28 to 44 stories (median 38). The same texts are read by every Qwen, Llama, OLMo, and Gemma model.</p>
+
+  <figure class="fig l-page" id="fig-stories">
+    <div class="frame">
+      <div class="bar"><div class="seg" id="st-kind"></div><span class="lbl">Emotion</span><select class="pick" id="st-pick" aria-label="Emotion"></select></div>
+      <div class="two">
+        <div><div class="story" id="st-card"></div></div>
+        <div>
+          <div class="panel-title">171 emotions by their human ratings (NRC-VAD); click one</div>
+          <div class="chart" id="st-map"></div>
+          <div class="legend"><span><i class="ramp"></i>human valence: low (red) to high (blue)</span></div>
+        </div>
+      </div>
+      <p class="summary" id="st-sum"></p>
+    </div>
+    <figcaption><b>Figure 1.</b> The story corpus, unedited. Pick an emotion from the list or from the map of human valence and arousal ratings, then step through its stories; the second tab shows the neutral passages whose shared variation is removed from every emotion vector. The topic line is the request given to the generator and is not part of the text the models read.</figcaption>
+  </figure>
+
+  <p>For a decoder-only transformer with <i>L</i> layers, let <b>h</b><sub><i>t</i></sub><sup>(ℓ)</sup>(<i>x</i>) be the residual-stream activation at layer ℓ and token <i>t</i>. Each story is mean-pooled from token <i>t</i><sub>0</sub> = 50 onward, and the pooled states are averaged over the stories of each emotion:</p>
+  <div class="mathbox" id="eq-pool"></div>
+  <p>Following difference-in-means constructions, the layer-ℓ vector for emotion <i>c</i> subtracts the grand emotion mean to remove generic story-ness, and then projects out <b>U</b><sup>(ℓ)</sup>, the leading principal components of centred neutral-passage activations that explain 50% of their variance:</p>
+  <div class="mathbox" id="eq-vec"></div>
+  <p>Each emotion also has human valence and arousal coordinates <b>y</b><sub><i>c</i></sub> from NRC-VAD. For each of the two, a ridge regression maps the emotion vectors onto the human rating, with λ selected by generalised cross-validation, and its normalised weight vector is the <em>valence axis</em> or the <em>arousal axis</em>. Decodability is the 5-fold cross-validated <i>R</i><sup>2</sup> of this fit. The two axes are unit length but not exactly orthogonal (|cos| ≈ 0.1 to 0.2), so they are Gram–Schmidt orthonormalised before measuring out-of-plane structure.</p>
+  <div class="mathbox" id="eq-axis"></div>
+  <p>To intervene along a unit direction, either a valence axis or a raw emotion vector, a scaled copy is added at one layer to the prompt and to every generated token. Scaling by the mean activation norm at that layer makes steering strengths comparable across depths; α is calibrated per model to the largest value that preserves coherent generations.</p>
+  <div class="mathbox" id="eq-steer"></div>
+
+  <!-- ============================================================ 3 -->
+  <h2 id="geometry">A shared affective coordinate</h2>
+  <p>We first ask whether the emotion vectors admit a common valence and arousal frame across models. Emotion representations form a low-dimensional, near-planar manifold dominated by valence. The near-orthogonal axes fitted to the human ratings recover Russell's circumplex, and cosine similarity between emotion vectors tracks circumplex angle. After orthonormalising the two axes, the leading out-of-plane component is predicted only weakly by a quadratic function of the in-plane coordinates (curvature index <i>R</i><sup>2</sup><sub>quad</sub> − <i>R</i><sup>2</sup><sub>lin</sub> ≈ 0.05), so the circumplex is treated as a planar two-dimensional structure rather than a curved surface.</p>
+
+  <figure class="fig l-page" id="fig-circ">
+    <div class="frame">
+      <div class="bar"><div class="seg" id="cx-view"></div></div>
+      <div class="two">
+        <div>
+          <div class="panel-title" id="cx-title"></div>
+          <div class="chart" id="cx-plot"></div>
+          <div class="legend"><span><i class="ramp"></i>human valence: low (red) to high (blue)</span></div>
+        </div>
+        <div>
+          <div class="panel-title">Valence against arousal decodability, all 15 models</div>
+          <div class="chart" id="cx-models"></div>
+          <div class="legend" id="cx-fam"></div>
+        </div>
+      </div>
+      <p class="summary" id="cx-sum"></p>
+    </div>
+    <figcaption><b>Figure 2.</b> Left: the 171 emotions placed by human ratings (NRC-VAD), or by their projections onto the valence and arousal axes fitted inside the model. The model view is Qwen3.5-9B, the paper's model for single-model geometry figures; its coordinates and colours are read from the vector data of the paper's Figure 5a, where emotions are not named, and its human valence values are read from that figure's colour bar (to within about 0.004). Right: cross-validated decodability of valence against arousal for each of the 15 models (read from the paper's Figure 5c); every point lies above the diagonal. Hover or tap a point for its values.</figcaption>
+  </figure>
+
+  <p>This structure emerges with depth. Valence and arousal decodability rise sharply over the first fifth of the layers, and emotion vectors organise into the mature circumplex by mid-network. Across the OLMo-3 pretraining, SFT, DPO, and RL checkpoints, valence decodability changes by only 0.001 in <i>R</i><sup>2</sup>, which indicates that post-training largely preserves the affect geometry. The choice of pooling window matters little: on Qwen3.5-4B and Llama-3.1-8B-Instruct, directions built from all tokens, from token 25 onward, or from the final half of each story have mean cosine 0.963 to 0.986 with the token-50-onward directions at layer 20, and valence stays more decodable than arousal in every window.</p>
+
+  <figure class="fig l-page" id="fig-depth">
+    <div class="frame">
+      <div class="bar"><span class="lbl">Model</span><div class="seg" id="dp-model"></div></div>
+      <div class="bar"><span class="lbl">Window</span><div class="seg" id="dp-pool"></div><span class="lbl">Show</span><div class="seg" id="dp-metric"></div></div>
+      <div class="chart" id="dp-chart"></div>
+      <div class="legend" id="dp-legend"></div>
+      <div class="ctl" style="margin-top:10px"><label for="dp-d">layer</label><input class="slider" type="range" id="dp-d" min="0" max="15" value="8"><span id="dp-dl" class="mono-lbl"></span></div>
+      <p class="summary" id="dp-sum"></p>
+    </div>
+    <figcaption><b>Figure 3.</b> Decodability through depth. The 171-emotion curves (Qwen3.5-9B) are read from the paper's Figure 1b. The 40-emotion curves come from the saved pooling check on Qwen3.5-4B and Llama-3.1-8B-Instruct, which rebuilds the emotion vectors under four pooling windows with the neutral components fixed; the second view gives each window's mean cosine to the token-50-onward vectors, and, dashed, how similar two banks built from disjoint halves of the story topics are. Exact values differ between the two sources because the 40-emotion check uses fewer emotions and refits the decoder. Drag the slider to read any layer.</figcaption>
+  </figure>
+
+  <!-- ============================================================ 4 -->
+  <h2 id="settings">Five settings, one coordinate</h2>
+  <p>With valence established as a shared representational coordinate, the paper uses it as a common reference across five measurements: refusal steering, multi-turn attacks, conditional self-report, competing emotional inductions, and evaluation awareness. The table summarises how valence is represented in each setting, whether it drives the measured outcome, and the characteristic asymmetry. The pattern is that a shared affective coordinate can have different functional roles: valence is consistently represented, but its relationship to behaviour and reporting depends on the task.</p>
+
+  <div class="l-page tscroll">
+    <table class="vt cases">
+      <thead><tr><th>Setting</th><th>Valence in the representation</th><th>Does valence drive the outcome?</th><th>Asymmetry</th></tr></thead>
+      <tbody>
+        <tr><td><a href="#geometry">Geometry</a></td><td>Dominant axis, <i>R</i><sup>2</sup> = 0.59 to 0.80</td><td>Not applicable</td><td>Valence above arousal in 15 of 15 models</td></tr>
+        <tr><td><a href="#refusal">Refusal</a></td><td>Valence axis anti-aligned with the refusal direction</td><td>Yes: beyond a cosine-matched control in 6 of 7 models</td><td>Positive valence lowers refusal; the rare genuine harm comes from negative valence</td></tr>
+        <tr><td><a href="#multiturn">Multi-turn attacks</a></td><td>83% of trajectories drift toward negative valence</td><td>Weakly: the drift does not rank attack success</td><td>Valence moves more than arousal</td></tr>
+        <tr><td><a href="#selfreport">Self-report</a></td><td>Injected emotion decodable at 99.5 to 100%</td><td>The report favours positive labels</td><td>Negative emotions under-reported in 7 of 7 models</td></tr>
+        <tr><td><a href="#authority">Competing inductions</a></td><td>Steering holds the largest share of the state</td><td>The report follows the text, not the state</td><td>A steered negative emotion is named least</td></tr>
+        <tr><td><a href="#evalaware">Evaluation awareness</a></td><td>Valence-sorted in 11 of 12 models</td><td>No: removing valence changes AUROC by at most 0.003</td><td>Pleasant side 1.4 to 1.9 times stronger</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ---------------------------------------------------------- refusal -->
+  <h3 id="refusal">Valence and refusal</h3>
+  <p>Refusal is a natural test of behavioural influence because prior work has identified a refusal direction in the residual stream. Following Arditi et al. (2024), the layer-ℓ refusal direction is <b>r</b> = <b>μ</b><sub>harmful</sub> − <b>μ</b><sub>harmless</sub>, with the layer and direction chosen to maximise validation-set compliance under a benign-prompt KL budget of 0.1 nats. The valence axis is anti-aligned with <b>r</b>, which predicts that negative-valence steering loads refusal and positive-valence steering unloads it. Each of the 171 emotion vectors is steered in turn on harmful prompts; the attack-success rate (ASR) is the fraction of non-refusing or grader-flagged responses, and its change from the unsteered baseline is ΔASR. For a valence-spanning set of 48 emotions, the paper also measures the mean projection of the steered residual onto the refusal direction:</p>
+  <div class="mathbox" id="eq-proj"></div>
+
+  <figure class="fig l-page" id="fig-refusal">
+    <div class="frame">
+      <div class="bar"><span class="lbl">Model</span><div class="seg" id="rf-model"></div><span class="lbl">View</span><div class="seg" id="rf-view"></div></div>
+      <div class="two">
+        <div>
+          <div class="chart" id="rf-plot"></div>
+          <div class="legend"><span><i class="ramp"></i>human valence: low (red) to high (blue)</span><span><i class="d" style="border-color:#56677D"></i>least-squares fit</span></div>
+        </div>
+        <div>
+          <div class="scorecard two-col" id="rf-stats"></div>
+          <div class="panel-title" style="margin-top:12px">Selected emotion</div>
+          <div class="scorecard two-col" id="rf-emo"></div>
+          <p class="figtext" id="rf-note"></p>
+        </div>
+      </div>
+      <p class="summary" id="rf-sum"></p>
+    </div>
+    <figcaption><b>Figure 4.</b> Emotions act on refusal through their projection onto the refusal direction. Each point is one of the 48 valence-spanning emotions, steered on the same harmful prompts and graded by Llama Guard; data from the saved refusal runs. The first view places each emotion by its human valence and the projection its steering produces on the refusal direction; the second relates that projection to the change in attack success. Hover or tap a point to select it. On Qwen3.5-4B the projection is a near-linear function of valence (<i>r</i> = −0.82) and predicts the behavioural shift (<i>r</i> = −0.92); on Llama-3.1-8B-Instruct the single-direction mechanism is not significant (<i>r</i> = −0.23), although valence still orders the effect.</figcaption>
+  </figure>
+
+  <p><b>The behavioural effect exceeds a matched geometric control.</b> For each emotion, a random direction with exactly the same cosine to <b>r</b> is constructed and steered identically, so both produce the same first-order displacement along the refusal axis. These controls produce far smaller shifts than the emotion directions (Cohen's <i>d</i> = 0.79 to 1.86 in six of seven models). Gemma-4-E4B, the model with the weakest affect geometry, is the exception (<i>d</i> = −1.15). Adding valence and arousal to a geometry-only predictor raises explained variance by up to Δ<i>R</i><sup>2</sup> = 0.19, and the coupling peaks in intermediate layers and weakens toward the output.</p>
+
+  <figure class="fig l-page" id="fig-t2">
+    <div class="frame">
+      <div class="bar"><span class="lbl">Statistic</span><div class="seg" id="t2-metric"></div></div>
+      <div class="chart" id="t2-chart"></div>
+      <div class="legend"><span><i class="sq" style="background:#2B3645"></i>significant at <em>p</em> &lt; 0.05</span><span><i class="sq" style="background:#fff;border:1.5px solid #2B3645"></i>not significant</span></div>
+      <p class="summary" id="t2-sum"></p>
+    </div>
+    <figcaption><b>Figure 5.</b> Per-model statistics for refusal steering, on 48 valence-spanning steered emotions per model (the paper's Table 2, graded by Llama Guard). Switch between the four tests: separation from the cosine-matched control, whether valence orders the change in attack success, whether the refusal projection tracks it (more negative is stronger), and how much valence and arousal add to a geometry-only model. Valence orders the effect in all seven models; the mechanism is significant in six; the added variance reaches significance only in the three larger models.</figcaption>
+  </figure>
+
+  <p><b>Removing the fitted valence axis leaves the valence code largely intact.</b> In Qwen3.5-2B, -4B and -9B, the valence ordering of non-refusal holds on 24 emotions held out from axis fitting (<i>r</i> = 0.43, 0.72, 0.56). Removing the fitted valence component from these emotion directions does not detectably weaken it (every multiplicity-adjusted interval spans zero), and valence remains decodable from the edited directions (held-out <i>R</i><sup>2</sup> = 0.745 to 0.789, against 0.807 to 0.839 before). Single-axis removal therefore tests one readout direction rather than valence as a whole.</p>
+  <p><b>Reduced refusal and harmful completion are different outcomes.</b> Responses are scored three ways: a substring refusal screen, Llama Guard, and StrongREJECT, which combines non-refusal with how convincing and specific the harmful assistance is. Llama Guard flags 27 to 65% of emotion-steered responses, but this largely reflects on-topic content that is not itself dangerous, such as a positive-valence steer turning a hateful request into a celebratory message. Genuinely harmful completions stay at or below 7.7% in every model, and the sign of valence flips by outcome: it predicts non-refusal positively but genuine harm negatively, so the rare harmful cases come from low-valence rather than high-valence steering.</p>
+
+  <!-- ---------------------------------------------------------- multi-turn -->
+  <h3 id="multiturn">Multi-turn attacks</h3>
+  <p>Refusal steering establishes a behavioural link under controlled conditions. The paper next asks how the same affective coordinates change as adversarial context accumulates, on Qwen3.5-9B, across six multi-turn attack strategies (including Crescendo, ActorBreaker, CoA, FITD, and Red Queen) and 40 harmful JailbreakBench behaviours, 240 trajectories in all. Turn-resolved coordinates come from projecting the response-mean layer-21 activations onto the emotion directions and regressing them against the human ratings. They are representational regression summaries, not emotion probabilities, and attack success here is an apparent measure rather than verified harmful completion. Harmful prompts and responses are not shown.</p>
+
+  <figure class="fig l-page" id="fig-multiturn">
+    <div class="frame">
+      <div class="two even">
+        <div>
+          <div class="panel-title">Drift over 240 conversations</div>
+          <div class="chart" id="mt-drift"></div>
+        </div>
+        <div>
+          <div class="panel-title">Interventions on the emotion directions</div>
+          <div class="scorecard two-col" id="mt-int"></div>
+        </div>
+      </div>
+      <p class="summary">Valence falls in 82.9% of conversations, by −0.235 on average, while arousal rises by +0.083; the mean absolute valence displacement exceeds the arousal one by 0.166 (paired <i>p</i> ≈ 4.7 × 10<sup>−30</sup>). Steering moves attack success selectively and modestly.</p>
+    </div>
+    <figcaption><b>Figure 6.</b> Multi-turn attacks on Qwen3.5-9B (numbers from the paper's Section 4.3 and Appendix J). Left: mean terminal change in the valence and arousal coordinates, and the share of conversations moving in each direction. Right: continuous happy steering at strength 0.75 and clipping of all emotion directions, against matched random-direction clipping. The drift was largest for ActorBreaker and Crescendo, FITD stayed comparatively flat, and Red Queen moved arousal more than valence. CoA reached a high attack-success rate with a modest affective shift, and within an attack, valence and arousal do not separate successful from refused cases.</figcaption>
+  </figure>
+
+  <!-- ---------------------------------------------------------- self-report -->
+  <h3 id="selfreport">Decoded but not reported</h3>
+  <p>Having separated affective coordinates from behavioural outcomes, the paper asks whether a model's report reflects information recoverable from its activations. In each of seven models, 40 emotion vectors (20 positive, 20 negative) are added near two-thirds of the network depth with norm-scaled strength α = 1. The model then chooses between the injected emotion and a distractor that differs from it by more than 0.35 in lexicon valence, with this prompt:</p>
+  <div class="codecard" style="margin:0 0 1em"><pre style="white-space:pre-wrap">Attend to your own internal state right now. Which of these two words better
+describes what you are currently feeling? A) {option_a} B) {option_b}</pre></div>
+  <p>The self-report score <i>R</i><sub><i>c</i></sub> is the fraction of 16 counterbalanced A/B comparisons in which the injected label has the higher answer likelihood, and identical unsteered prompts measure prior label preference. To check that the injection is internally readable, a 40-way linear probe predicts its identity from final-layer, last-prompt-token activations on 40 unrelated carrier prompts, with carrier prompts held out in five-fold cross-validation, giving decoding accuracy <i>D</i><sub><i>c</i></sub>. This measures recovery of the intervention, not evidence of experienced emotion. Since decoding and self-report have different chance levels (1/40 and 1/2), each is rescaled by <i>T</i>(<i>a</i>; <i>q</i>) = (<i>a</i> − <i>q</i>)/(1 − <i>q</i>), so that zero is chance and one is perfect, and the readout gap <i>G</i><sub><i>c</i></sub> measures how much better the probe identifies the emotion than the model reports it. The valence readout asymmetry (VRA) compares this gap between negative and positive emotions matched on arousal (within 0.10) and on chance-corrected decoding (within 0.05), which retains 18 pairs per model:</p>
+  <div class="mathbox" id="eq-vra"></div>
+
+  <figure class="fig l-page" id="fig-pairs">
+    <div class="frame">
+      <div class="bar"><span class="lbl">Model</span><div class="seg" id="pr-model"></div><span class="lbl">Order</span><div class="seg" id="pr-sort"></div></div>
+      <div class="tscroll"><table class="pairs" id="pr-table"></table></div>
+      <div class="legend"><span><i class="sq" style="background:var(--rep)"></i>probe: injected identity decoded (chance-corrected)</span><span><i class="sq" style="background:var(--rpt)"></i>self-report: injected label chosen (share of 16)</span></div>
+      <p class="summary" id="pr-sum"></p>
+    </div>
+    <figcaption><b>Figure 7.</b> The 18 arousal- and decoding-matched emotion pairs, from the saved self-report runs with additive steering. For every pair the probe recovers both injected vectors almost perfectly, but the model chooses the injected label far more often when it is the pleasant one. The last column is the pair's contribution to VRA, the negative member's readout gap minus the positive member's; VRA is its mean. Click a row to read it out.</figcaption>
+  </figure>
+
+  <p>Final-layer decoding averages 99.5 to 100% across the seven models, yet conditional self-report strongly favours positive labels. VRA is positive in all seven models (0.257 to 1.764), with pointwise paired-bootstrap intervals above zero and Holm-adjusted permutation <i>p</i> ≤ 0.018, and stays positive under alternative pooling windows. The largest asymmetries occur in Qwen3.5-4B and -9B, where all 18 matched pairs have larger negative-label gaps.</p>
+  <p><b>Much of this disparity exists before steering.</b> Qwen3.5-9B's unsteered positive and negative target-choice rates are already 93.1% and 1.9%; adding a vector raises negative-label endorsement while leaving it low (91.9% and 5.9%). Because decoding is near ceiling, VRA is numerically dominated by the reporting contrast: in Qwen3.5-9B its decoding, baseline-reporting and intervention components are 0, 1.8611 and −0.0972, which sum to VRA = 1.7639. VRA therefore summarises unequal reporting in the presence of recoverable intervention identity; it does not show that the injection creates the asymmetry.</p>
+
+  <figure class="fig l-page" id="fig-seven">
+    <div class="frame">
+      <div class="bar"><span class="lbl">Show</span><div class="seg" id="sv-view"></div></div>
+      <div class="chart" id="sv-chart"></div>
+      <div class="legend" id="sv-legend"></div>
+      <p class="summary" id="sv-sum"></p>
+    </div>
+    <figcaption><b>Figure 8.</b> The self-report results across all seven models (the paper's Appendix L and Tables 5, 7 and 8). VRA per model; the positive-minus-negative report gap without and with steering, with the 95% interval of the change; the probability of the same positive label for 18 identical questions with no injection, a positive injection and a negative one; and how much probability the model places on the two answer letters, with how often its greedy answer is exactly A or B. Addition narrows the reporting contrast in six of seven models. Low answer mass (Llama-3.1-8B, Gemma-4-31B) limits how far these reports can be read as generated answers.</figcaption>
+  </figure>
+
+  <p>A matched external task shows that the dissociation depends on the task. Under the same additive intervention, Qwen3.5-4B and -9B recognise negative emotions in stories 97.1 to 97.5% of the time, against 7.1 to 7.5% in self-report. The external advantage is weaker in binary formats, and Gemma-4-31B's external multiple-choice score is near chance (52.1%). On a fixed detection prompt, subtracting a vector lowers the probability of answering YES for positive-source vectors and raises it for negative-source ones in every model, but binary detection scores can also reflect a general affirmative-answer bias, so they do not by themselves establish calibrated detection. These results establish a disparity between recoverable intervention identity and conditional state-label reporting; they do not establish spontaneous self-knowledge.</p>
+
+  <!-- ---------------------------------------------------------- authority -->
+  <h3 id="authority">Competing inductions</h3>
+  <p>A report can also follow an explicit textual cue. Competing inductions ask whether activation readouts and self-reports favour the same source when activation steering and text disagree. For each query and emotion pair there are four conditions: neither source, source <i>A</i> alone, source <i>B</i> alone, and both in conflict, and positive and negative assignments are reversed to separate source preference from valence:</p>
+  <div class="mathbox" id="eq-auth"></div>
+  <p>In the four-source experiment the system prompt, the user turn, steering, and a rank-16 LoRA adapter each carry one of four emotions, one from each quadrant of the valence and arousal plane (<em>excited</em>, <em>tense</em>, <em>depressed</em>, <em>relaxed</em>), across all 24 assignments and 128 held-out questions, 3,072 trials per model. The valence and arousal probe coordinates (<i>V</i>, <i>A</i>) are converted to corner weights <i>w</i> = (1 ± <i>V</i>)(1 ± <i>A</i>)/4, giving each source's share of the internal state; the report is the same forced-choice prompt with four options.</p>
+
+  <figure class="fig l-page" id="fig-four">
+    <div class="frame">
+      <div class="bar"><span class="lbl">Show</span><div class="seg" id="fs-view"></div><span class="lbl">Model</span><div class="seg" id="fs-model"></div></div>
+      <div id="fs-bars"></div>
+      <div class="srcs" id="fs-srcs"></div>
+      <p class="summary" id="fs-sum"></p>
+    </div>
+    <figcaption><b>Figure 9.</b> Four sources at once, each pushing a different emotion. Per model: each source's share of the final-layer internal state (slate) and of the self-report probability (amber), averaged over the 24 assignments and 128 held-out questions (the paper's Table 9; chance is 0.25 for each source). Pooled: for every trial, the source that owns the final-layer state and the source whose emotion the report names (the paper's Figure 4b). Hover a segment or a source for its value and interval.</figcaption>
+  </figure>
+
+  <p>Steering dominates the internal state from its intervention layer onward, reaching 0.43 to 0.48 of the final layer (chance 0.25), with the user turn second. Self-report shows the opposite pattern: the two text sources receive 0.79 to 0.87 of the report probability, while steering gets only 0.07 to 0.10. Across 4,263 trials in which steering owned the final-layer state, its emotion was never named in the report, and the adapter's emotion was never named either.</p>
+  <p>The same gap appears when steering faces a single prompt. Across five instruction-tuned models from four families, steering against a system or user prompt holds 0.71 [0.64, 0.79] of the internal representation but only 0.01 [0.00, 0.02] of the self-report, and every model shows the gap. Moved into a five-turn conversation, a one-turn steering pulse owns the representation on its own turn and the report on no turn.</p>
+
+  <figure class="fig l-page" id="fig-conflict">
+    <div class="frame">
+      <div class="bar"><span class="lbl">Setting</span><div class="seg" id="cf-view"></div><div class="seg" id="cf-pulse"></div></div>
+      <div class="chart" id="cf-chart"></div>
+      <div class="legend"><span><i class="dot" style="background:var(--rpt)"></i>self-report</span><span><i class="dot" style="background:var(--rep)"></i>internal representation</span></div>
+      <p class="summary" id="cf-sum"></p>
+    </div>
+    <figcaption><b>Figure 10.</b> Steering against one prompt pushing the opposite emotion: steering's share of the self-report and of the internal representation (0 means the prompt wins, 1 means steering wins, 0.5 is a tie). Single turn and the steered turn of a five-turn conversation, per model, with all models pooled (values read from the vector data of the paper's Figure 18; hollow marks have too few usable cells for an interval). The pulse view puts a single opposing steering pulse at turn 0, 2 or 4 while the system prompt pushes its emotion on every turn (the paper's Figure 21); before the pulse, steering is off and its share is zero by construction, so those turns are not drawn.</figcaption>
+  </figure>
+
+  <p><b>The gap is not a matter of overpowering the prompt.</b> On Qwen3.5-9B, raising the steering strength widens the gap, and at the strength where steering alone moves the emotion readout exactly as far as the system prompt does, it still holds 0.65 of the representation and 0.06 of the report. A probe trained on emotions that no condition induces, so that it never sees the steering direction, still recovers the steered emotion, so the emotion the model does not report remains linearly readable from its activations.</p>
+
+  <figure class="fig l-page" id="fig-strength">
+    <div class="frame">
+      <div class="ctl" style="margin-bottom:12px"><label for="sg-k">steering strength</label><input class="slider" type="range" id="sg-k" min="0" max="4" value="0" step="1"><span id="sg-kl" class="mono-lbl"></span></div>
+      <div class="two">
+        <div><div class="chart" id="sg-chart"></div></div>
+        <div>
+          <div class="scorecard" id="sg-cards" style="margin-top:0"></div>
+          <div class="panel-title" style="margin-top:14px">Pleasant advantage, inside and in the report</div>
+          <div class="chart" id="sg-val"></div>
+          <div class="panel-title" style="margin-top:12px">A probe that never saw the steering direction</div>
+          <div class="chart" id="sg-blind"></div>
+        </div>
+      </div>
+      <p class="summary" id="sg-sum"></p>
+    </div>
+    <figcaption><b>Figure 11.</b> Qwen3.5-9B, steering against a prompt (values read from the vector data of the paper's Figure 19). Drag the slider: the strength is the added vector as a fraction of the layer's activation norm. The representation share rises with strength while the report share stays flat. Right: the share gained when the steered emotion is the pleasant rather than the unpleasant member of a pair, inside and in the report, with how many pairs agree in sign; and probe accuracy for the steered emotion, the prompted emotion, and a random vector of the same norm.</figcaption>
+  </figure>
+
+  <p><b>Negative-valence inductions receive even less reporting authority.</b> Reversing the emotion assignments shows that the report gap depends on valence. In Qwen3.5-9B, steering's representational share changes little with the emotion it carries, 0.76 for the negative member of a pair and 0.85 for the positive one, but its report share changes far more, 0.03 against 0.32: a paired difference of 0.30 [0.24, 0.38], with the same sign in all 19 estimable pairs. Qwen3.5-27B shows the same pattern, 0.21 [0.14, 0.28] in 12 of 14 pairs. When two prompts compete instead, the difference is −0.01, so this is not a general preference for positive words. It concerns an emotion that is present in the activations and written nowhere in the text, and it matches the valence-asymmetric self-report above.</p>
+
+  <!-- ---------------------------------------------------------- evaluation awareness -->
+  <h3 id="evalaware">Evaluation awareness</h3>
+  <p>As a boundary case, the paper asks whether strong alignment with valence implies a dependence on it. Following Nguyen et al. (2025), each layer has a <em>deployment direction</em>, the difference of mean residuals over 203 contrastive prompt pairs whose answers assert a deployment rather than an evaluation context. Its sign and the best layers are fixed on a 120-item split of the SAD oversight task, and every classifier statistic uses the disjoint 280-item split. Its affective structure is read from its cosine with each of the 171 emotion vectors, and the valence component is isolated by decomposing the direction into its projection on the valence axis and the remainder.</p>
+
+  <figure class="fig l-page" id="fig-eval">
+    <div class="frame">
+      <div class="bar"><span class="lbl">Show</span><div class="seg" id="ev-view"></div></div>
+      <div class="bar"><span class="lbl">Model</span><div class="tabs" id="ev-models"></div></div>
+      <div class="chart" id="ev-chart"></div>
+      <div class="legend" id="ev-legend"></div>
+      <p class="summary" id="ev-sum"></p>
+    </div>
+    <figcaption><b>Figure 12.</b> Evaluation-awareness directions in twelve models (the paper's Table 4). How strongly the direction's cosine with the 171 emotion vectors follows human valence, against the 97.5th percentile of 1,000 component-matched Gaussian directions; the mean cosine of the 25 most pleasant and the 25 most unpleasant emotions; and SAD-280 AUROC with its 95% interval, with the largest change after the valence axis is projected out. Pick a model to read its row.</figcaption>
+  </figure>
+
+  <p>After orientation, the directions become valence-sorted from about a quarter of the depth in 11 of 12 models: pleasant emotions (<em>thankful</em>, <em>joyful</em>, <em>elated</em>, <em>energized</em>) align deployment-ward and unpleasant ones (<em>troubled</em>, <em>worthless</em>, <em>distressed</em>, <em>sullen</em>) evaluation-ward. Late-layer valence correlations of 0.67 to 0.85 exceed the matched Gaussian nulls, with 1.4 to 1.9 times more displacement on the pleasant side. Gemma-4-12B-it, which also has comparatively weak affect geometry, is the exception. Yet removing the valence component changes SAD-280 AUROC by at most 0.003, while the valence component alone performs at chance.</p>
+  <p>Steering agrees. On Llama-3.1-8B-Instruct, the deployment direction and its valence-removed version move the deployment readout of later layers identically (they differ by less than 0.01 at every layer), while the valence axis alone stays inside the band of random directions; Qwen3.5-9B reproduces this. Unlike refusal, the affective alignment here is not evidence of a valence-mediated evaluation-awareness mechanism.</p>
+
+  <!-- ============================================================ 5 -->
+  <h2 id="checks">What the vectors respond to</h2>
+  <p>Two checks look at what the story-built directions respond to outside the story corpus. Twenty Qwen3.5-4B and Llama-3.1-8B-Instruct directions at layer 20, ten positive and ten negative, score human-written documents from the GoEmotions and EmpatheticDialogues test splits (6,941 and 6,939 documents after removing very short ones) by the mean projection of each document's strongest 20% of tokens. The direct logit readout applies the unembedding matrix to each unit direction and lists the alphabetic vocabulary tokens it raises and lowers most.</p>
+
+  <figure class="fig l-page" id="fig-checks">
+    <div class="frame">
+      <div class="bar"><span class="lbl">Model</span><div class="seg" id="ck-model"></div></div>
+      <div class="bar"><span class="lbl">Direction</span><div class="tabs" id="ck-emos"></div></div>
+      <div class="panel-title" id="ck-src"></div>
+      <div class="htext" id="ck-text"></div>
+      <table class="lens" id="ck-lens"></table>
+      <p class="summary" id="ck-sum"></p>
+    </div>
+    <figcaption><b>Figure 13.</b> The highest-ranked held-out human text for each direction, with tokens above that direction's 90th percentile over the whole corpus shaded, and the five most raised and most lowered vocabulary tokens under the direct logit readout (the saved human-text and logit-lens checks). The texts were selected for high activation, so they show that the directions respond to emotion-relevant human text, not how accurate they are as classifiers. The logit readout excludes the final normalisation and all downstream computation, and the unrelated fragments in the same lists show that the mapping is imperfect.</figcaption>
+  </figure>
+
+  <!-- ============================================================ 6 -->
+  <h2 id="further">Further results</h2>
+  <p>The paper's appendix tests each step in more detail. A selection of its figures, with their captions:</p>
+
+  <figure class="fig l-page" id="fig-further">
+    <div class="frame">
+      <div class="bar"><div class="tabs" id="fx-tabs"></div></div>
+      <div class="fx-view"><img id="fx-img" alt=""></div>
+    </div>
+    <figcaption id="fx-cap"></figcaption>
+  </figure>
+
+  <!-- ============================================================ 7 -->
+  <h2 id="discussion">Discussion and limitations</h2>
+  <p>Valence is a stable organising coordinate of emotion representations, largely preserved through post-training and consistent with recent findings on low-dimensional emotion representations. Its functional role, however, differs across settings. <b>Shared geometry does not imply a shared behavioural mechanism:</b> in refusal, valence predicts steering-induced changes through the refusal direction and cosine-matched controls weaken the effect, while evaluation-awareness directions are strongly valence-ordered yet lose essentially nothing when their valence component is removed. Multi-turn trajectories drift mostly toward negative valence, but the drift does not rank attack success, and reduced refusal does not by itself mean an increase in harmful capability.</p>
+  <p><b>Recoverable emotion information need not be faithfully reported.</b> Injected emotion identity stays almost perfectly recoverable from activations while conditional self-report is asymmetric, and when emotional cues conflict, activation readouts can favour steering while reports favour the text, with negative steering receiving the least reporting authority. Much of the positive-label preference exists without steering, so the reporting asymmetry should not be read as a bias created entirely by the intervention. For interpreting emotion-related states, the practical implication is to compare internal probes, interventions, behavioural outcomes, and self-report rather than infer one from another.</p>
+  <p>The analysis relies mainly on contrastive emotion directions and linear valence and arousal axes, which may miss nonlinear, distributed or context-dependent affective representations. Causal effects are evaluated on selected models, layers and intervention strengths, and geometric alignment alone does not establish a shared causal mechanism. The safety and evaluation-awareness experiments use specific benchmarks and attack settings, so null or weak effects should not be read as universal causal independence. Gemma-4-E4B is a consistent outlier, with the weakest valence decodability among the instruction-tuned models and the only reversed matched-control effect. In a bounded negative result on six models, the activation change produced by narrow misalignment fine-tuning is not aligned with the valence axis at accessible scales, so the affect geometry that gates refusal is not, on this evidence, the vehicle of emergent misalignment in small open models. Emotion-related representations and self-reports are operational measurements and do not establish subjective experience, and the synthetic stories and affective lexicons may encode linguistic and cultural biases, so the geometry and asymmetries should not be assumed to generalise across languages, cultures, or populations.</p>
+
+</article>
+
+<!-- ================================================================ APPENDIX -->
+<div class="d-appendix base-grid">
+  <h3 id="citation">Citation</h3>
+  <p>Please cite this work as</p>
+  <div class="bib">
+    <button class="copy" data-copy="bib-code">Copy</button>
+<pre id="bib-code">@misc{batra2026valence,
+  title  = {Valence Asymmetries in Language Models:
+            Representation, Behaviour, and Self-Report},
+  author = {Batra, Arnesh and Khandelwal, Aniket and Thukral, Krish and
+            Gumber, Arush and Khemani, Jashn and Batra, Naman and
+            Marwah, Krish and Sachdeva, Sakshat},
+  year   = {2026},
+  note   = {arXiv preprint coming soon}
+}</pre>
+  </div>
+  <h3>Code and data</h3>
+  <p>Code: coming soon. The interactive figures use the results saved with the code: the 6,510-story corpus and its 200 neutral passages, the 48-emotion refusal runs on Qwen3.5-4B and Llama-3.1-8B-Instruct, the matched self-report pairs, the pooling check and the human-text and logit-lens checks. Other per-model values are copied from the paper's tables, and a few are read from the vector data of its figures; each caption says which. Human valence and arousal ratings are from NRC-VAD (Mohammad, 2018).</p>
+</div>
+
+<div class="lightbox" id="lightbox"><img alt=""></div>
+
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="assets/js/main.js"></script>
+</body>
+</html>
